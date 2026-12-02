@@ -291,7 +291,7 @@ def scan(raw_url):
     chk(5, (qa >= 2 or p.n["ul"] + p.n["ol"] >= 3 or p.n["table"] >= 1), f"low scannable structure (Q&A headings={qa}, lists={p.n['ul']+p.n['ol']}, tables={p.n['table']})")
     chk(5, stats >= 3 and exts >= 2, f"few citable facts ({stats} figures) / outbound sources ({exts})")
     chk(3, fresh == "yes", "no visible published/updated date")
-    chk(5, "n=" not in ent, "brand name not consistently in title/H1/opening")
+    chk(5, "=n" not in ent, "brand name not consistently in title/H1/opening")
     score = sum(p_ for p_, ok, _ in ck if ok)
     lost = [f"[-{p_}] {lb}" for p_, ok, lb in ck if not ok]
 
