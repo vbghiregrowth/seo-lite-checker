@@ -73,6 +73,5 @@ critical first. Keep every bullet one sentence.
 - Plain business language. A non-technical client is the reader.
 - Never name frameworks or rendering approaches (React, Next.js, SSR, client-side
   rendering, hydration). Say "text search engines can read on load" instead.
-- Never mention Claude, AI assistance, or how the report was produced.
 - Every claim traces to a scan value. No invented traffic or ranking numbers.
 - `FATAL=` in the block means the site didn't load — report that, audit nothing.
