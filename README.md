@@ -95,6 +95,14 @@ Only for the written report. The scanner and score run without it.
 - A high score does not guarantee rankings or AI citations.
 - It does not measure keywords, backlinks or traffic.
 
+## Related tools by AgentDee
+
+- [AI Visibility Check](https://github.com/vbghiregrowth/ai-visibility-check): Does ChatGPT, Gemini or Claude recommend a business? Branded PDF report
+- [AgentDee Social Listening](https://github.com/vbghiregrowth/agentdee-social-listening): Self-hosted social listening for AI agents
+- [LLM Analytics Dashboard](https://github.com/vbghiregrowth/llm-analytics-dashboard): Traffic from ChatGPT, Claude, Perplexity and more, from GA4 and Search Console
+
+Built by [AgentDee](https://agentdee.ai).
+
 ## Licence
 
 [MIT](LICENSE). Built by [AgentDee](https://agentdee.ai).
