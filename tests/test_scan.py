@@ -181,6 +181,26 @@ class Brand(unittest.TestCase):
 
 
 
+    def test_subdomain_and_country_suffix(self):
+        host = "shop.acmebakery.co.uk"
+        html = page().replace("www.acmebakery.com", host)
+        out = run(site(html=html, host=host), url="https://%s/" % host)[0]
+        self.assertIn("in_title=y in_h1=y in_first100=y", out)
+
+    def test_brand_not_fooled_by_subdomain_word(self):
+        # "shop" in the content must not count as the brand for shop.acmebakery.co.uk.
+        host = "shop.acmebakery.co.uk"
+        html = page(title="Shop bread online today", h1="<h1>Shop</h1>").replace("Acmebakery", "Our")
+        out, _, failed = run(site(html=html, host=host), url="https://%s/" % host)
+        self.assertIn("in_title=n", out)
+        self.assertTrue(has(failed, "brand name"))
+
+    def test_port_is_not_part_of_brand(self):
+        host = "acmebakery.com:8080"
+        out = run(site(host=host), url="https://%s/" % host)[0]
+        self.assertIn("in_title=y", out)
+
+
 class Sitemap(unittest.TestCase):
     def test_distinct_dates_pass(self):
         self.assertFalse(has(failed_for(), "sitemap"))
