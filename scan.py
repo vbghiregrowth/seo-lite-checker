@@ -119,15 +119,19 @@ def meta_get(metas, key, attr="name"):
 
 
 def parse_robots(txt):
-    groups, cur = {}, []
+    groups, cur, in_ua = {}, [], False
     for line in txt.splitlines():
         line = line.split("#")[0].strip()
         if not line or ":" not in line: continue
         k, v = [x.strip() for x in line.split(":", 1)]
         kl = k.lower()
         if kl == "user-agent":
-            cur = [v.lower()]; groups.setdefault(v.lower(), {"dis": [], "allow": []})
+            # consecutive User-agent lines share one rule set
+            if not in_ua: cur = []
+            in_ua = True
+            cur.append(v.lower()); groups.setdefault(v.lower(), {"dis": [], "allow": []})
         elif kl in ("disallow", "allow") and cur:
+            in_ua = False
             for c in cur:
                 groups.setdefault(c, {"dis": [], "allow": []})
                 groups[c]["dis" if kl == "disallow" else "allow"].append(v)

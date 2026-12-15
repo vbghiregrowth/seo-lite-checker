@@ -117,6 +117,22 @@ class AISearch(unittest.TestCase):
         self.assertIn("GPTBot=allow", out)
         self.assertIn("ClaudeBot=BLOCKED", out)
 
+    def test_robots_grouped_user_agents(self):
+        # Several User-agent lines share one rule set (RFC 9309).
+        r = ("User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n"
+             "Sitemap: %s/sitemap.xml\n" % ROOT)
+        out, _, failed = run(site(robots=r))
+        self.assertIn("GPTBot=BLOCKED", out)
+        self.assertIn("ClaudeBot=BLOCKED", out)
+        self.assertTrue(has(failed, "AI assistants"))
+
+    def test_robots_grouped_agents_allow_rest(self):
+        r = ("User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n\n"
+             "User-agent: CCBot\nDisallow: /private\n")
+        out = run(site(robots=r))[0]
+        self.assertIn("CCBot=allow", out)
+        self.assertIn("PerplexityBot=allow", out)
+
     def test_llms(self):
         self.assertTrue(has(failed_for(llms=None), "llms.txt"))
         s = site()
