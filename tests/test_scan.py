@@ -101,6 +101,16 @@ class Technical(unittest.TestCase):
 
 
 
+    def test_https_ignores_plain_outbound_links(self):
+        # A normal <a href="http://..."> is not mixed content.
+        s = site(html=page(body_extra='<p><a href="http://old.example.org/">partner</a></p>'))
+        self.assertFalse(has(run(s)[2], "HTTPS"))
+
+    def test_https_sees_mixed_content_late_in_page(self):
+        s = site(html=page(body_extra=" " * 30000 + '<script src="http://cdn.example.org/x.js"></script>'))
+        self.assertTrue(has(run(s)[2], "HTTPS"))
+
+
 class AISearch(unittest.TestCase):
     def test_robots_blocking(self):
         self.assertFalse(has(failed_for(), "AI assistants"))

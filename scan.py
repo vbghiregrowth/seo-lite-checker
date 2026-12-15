@@ -278,7 +278,10 @@ def scan(raw_url):
     chk(6, desc and 70 <= len(desc) <= 165, f"meta description length ({len(desc)} chars)" if desc else "meta description missing")
     chk(4, len(h1s) == 1, f"H1 count = {len(h1s)}")
     chk(4, canon, "canonical tag missing")
-    chk(4, fin.startswith("https") and "http://" not in body[:20000].replace("http://www.w3.org", ""), "HTTPS / mixed-content")
+    mixed = bool(re.search(r"(?is)<[a-z][^>]*?\ssrc\s*=\s*[\"']?http://", body)) or any(
+        l.get("href", "").lower().startswith("http://") and
+        re.search(r"stylesheet|preload", l.get("rel", "").lower()) for l in p.links)
+    chk(4, fin.startswith("https") and not mixed, "HTTPS / mixed-content")
     chk(5, rb_ok and sm_ref, "robots.txt missing or has no sitemap line")
     chk(6, sm_ok and n_urls > 1 and "identical" not in lastmod_note and "no lastmod" not in lastmod_note, f"sitemap: {lastmod_note}")
     chk(5, words >= 300, f"page word count = {words}")
