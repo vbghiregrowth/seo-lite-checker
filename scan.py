@@ -257,8 +257,8 @@ def scan(raw_url):
         lms = re.findall(r"<lastmod>\s*([^<]+?)\s*</lastmod>", sm["body"])
         n_urls = len(locs)
         if not lms: lastmod_note = "no lastmod dates"
-        elif len(set(lms)) == 1: lastmod_note = "all lastmod identical (" + lms[0][:10] + ")"
-        else: lastmod_note = f"{len(set(lms))} distinct dates, newest {max(lms)[:10]}"
+        elif len({x[:10] for x in lms}) == 1: lastmod_note = "all lastmod identical (" + lms[0][:10] + ")"
+        else: lastmod_note = f"{len({x[:10] for x in lms})} distinct dates, newest {max(x[:10] for x in lms)}"
         sample = [x for x in locs if x.rstrip("/") != fin.rstrip("/")][:3]
 
     alt_host = fhost[4:] if fhost.startswith("www.") else "www." + fhost

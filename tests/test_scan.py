@@ -202,6 +202,16 @@ class Brand(unittest.TestCase):
 
 
 class Sitemap(unittest.TestCase):
+    def test_same_day_different_times_is_identical(self):
+        sm = ("<urlset>"
+              "<url><loc>%s/</loc><lastmod>2026-01-01T00:00:00+00:00</lastmod></url>"
+              "<url><loc>%s/a</loc><lastmod>2026-01-01T09:30:00+00:00</lastmod></url>"
+              "<url><loc>%s/b</loc><lastmod>2026-01-01T17:00:00+00:00</lastmod></url></urlset>"
+              % (ROOT, ROOT, ROOT))
+        out, _, failed = run(site(sitemap=sm))
+        self.assertIn("identical", out)
+        self.assertTrue(has(failed, "sitemap"))
+
     def test_distinct_dates_pass(self):
         self.assertFalse(has(failed_for(), "sitemap"))
 
