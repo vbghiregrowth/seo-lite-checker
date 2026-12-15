@@ -119,15 +119,19 @@ def meta_get(metas, key, attr="name"):
 
 
 def parse_robots(txt):
-    groups, cur = {}, []
+    groups, cur, in_ua = {}, [], False
     for line in txt.splitlines():
         line = line.split("#")[0].strip()
         if not line or ":" not in line: continue
         k, v = [x.strip() for x in line.split(":", 1)]
         kl = k.lower()
         if kl == "user-agent":
-            cur = [v.lower()]; groups.setdefault(v.lower(), {"dis": [], "allow": []})
+            # consecutive User-agent lines share one rule set
+            if not in_ua: cur = []
+            in_ua = True
+            cur.append(v.lower()); groups.setdefault(v.lower(), {"dis": [], "allow": []})
         elif kl in ("disallow", "allow") and cur:
+            in_ua = False
             for c in cur:
                 groups.setdefault(c, {"dis": [], "allow": []})
                 groups[c]["dis" if kl == "disallow" else "allow"].append(v)
@@ -140,6 +144,15 @@ def bot_status(groups, bot):
     if "/" in [d.strip() for d in g["dis"]]:
         return "allow" if "/" in [a.strip() for a in g["allow"]] else "BLOCKED"
     return "allow"
+
+
+def brand_label(netloc):
+    """Registrable-domain label: shop.example.co.uk -> example, www.example.com:80 -> example."""
+    labels = netloc.lower().split(":")[0].split(".")
+    if len(labels) >= 3 and len(labels[-1]) == 2 and labels[-2] in (
+            "co", "com", "org", "net", "gov", "edu", "ac", "or", "ne", "go"):
+        return labels[-3]
+    return labels[-2] if len(labels) >= 2 else labels[0]
 
 
 def scan(raw_url):
@@ -244,8 +257,8 @@ def scan(raw_url):
         lms = re.findall(r"<lastmod>\s*([^<]+?)\s*</lastmod>", sm["body"])
         n_urls = len(locs)
         if not lms: lastmod_note = "no lastmod dates"
-        elif len(set(lms)) == 1: lastmod_note = "all lastmod identical (" + lms[0][:10] + ")"
-        else: lastmod_note = f"{len(set(lms))} distinct dates, newest {max(lms)[:10]}"
+        elif len({x[:10] for x in lms}) == 1: lastmod_note = "all lastmod identical (" + lms[0][:10] + ")"
+        else: lastmod_note = f"{len({x[:10] for x in lms})} distinct dates, newest {max(x[:10] for x in lms)}"
         sample = [x for x in locs if x.rstrip("/") != fin.rstrip("/")][:3]
 
     alt_host = fhost[4:] if fhost.startswith("www.") else "www." + fhost
@@ -255,7 +268,7 @@ def scan(raw_url):
 
     stats = len(re.findall(r"\b\d[\d,\.]*\s?(?:%|percent)|\$\s?\d", txt))
     first = " ".join("".join(p.after_h1).split())[:300]
-    brand = re.split(r"[.\-]", fhost.replace("www.", ""))[0].lower()
+    brand = re.split(r"-", brand_label(fhost))[0]
     ent = (f"in_title={'y' if brand in title.lower() else 'n'} "
            f"in_h1={'y' if h1s and brand in h1s[0].lower() else 'n'} "
            f"in_first100={'y' if brand in txt[:600].lower() else 'n'}")
@@ -274,7 +287,10 @@ def scan(raw_url):
     chk(6, desc and 70 <= len(desc) <= 165, f"meta description length ({len(desc)} chars)" if desc else "meta description missing")
     chk(4, len(h1s) == 1, f"H1 count = {len(h1s)}")
     chk(4, canon, "canonical tag missing")
-    chk(4, fin.startswith("https") and "http://" not in body[:20000].replace("http://www.w3.org", ""), "HTTPS / mixed-content")
+    mixed = bool(re.search(r"(?is)<[a-z][^>]*?\ssrc\s*=\s*[\"']?http://", body)) or any(
+        l.get("href", "").lower().startswith("http://") and
+        re.search(r"stylesheet|preload", l.get("rel", "").lower()) for l in p.links)
+    chk(4, fin.startswith("https") and not mixed, "HTTPS / mixed-content")
     chk(5, rb_ok and sm_ref, "robots.txt missing or has no sitemap line")
     chk(6, sm_ok and n_urls > 1 and "identical" not in lastmod_note and "no lastmod" not in lastmod_note, f"sitemap: {lastmod_note}")
     chk(5, words >= 300, f"page word count = {words}")

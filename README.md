@@ -31,10 +31,10 @@ Then ask Claude: *"Run the SEO lite checker on example.com"*. Reports are saved 
 
 | Area | Check | Points |
 |---|---|---|
-| AI search | AI crawlers (GPTBot, ClaudeBot, PerplexityBot and others) not blocked in `robots.txt` | 8 |
+| AI search | AI crawlers (GPTBot, ClaudeBot, PerplexityBot and others) not blocked in `robots.txt`, including groups that list several `User-agent` lines | 8 |
 | AI search | Question headings, lists or tables that are easy to quote | 5 |
 | AI search | Citable figures and outbound sources | 5 |
-| AI search | Brand name in title, H1 and opening text | 5 |
+| AI search | Brand name (taken from the main domain, so `shop.example.co.uk` looks for "example") in title, H1 and opening text | 5 |
 | AI search | `llms.txt` present | 4 |
 | AI search | Visible published or updated date | 3 |
 | On-page SEO | Title tag length | 6 |
@@ -44,11 +44,11 @@ Then ask Claude: *"Run the SEO lite checker on example.com"*. Reports are saved 
 | On-page SEO | Exactly one H1 | 4 |
 | On-page SEO | Social preview (Open Graph) tags | 4 |
 | On-page SEO | Internal links (10+) | 4 |
-| Technical SEO | XML sitemap with real `lastmod` dates | 6 |
+| Technical SEO | XML sitemap with real `lastmod` dates (different days, not just different times) | 6 |
 | Technical SEO | `robots.txt` with a sitemap line | 5 |
 | Technical SEO | Server response under 0.8s | 5 |
 | Technical SEO | Canonical tag | 4 |
-| Technical SEO | HTTPS with no mixed content | 4 |
+| Technical SEO | HTTPS with no mixed content (`http://` scripts, images or stylesheets; plain links are fine) | 4 |
 | Technical SEO | Page HTML under 2MB | 3 |
 | Technical SEO | Mobile viewport and page language | 3 |
 | Structured data | Business or site schema markup | 3 |
@@ -56,6 +56,14 @@ Then ask Claude: *"Run the SEO lite checker on example.com"*. Reports are saved 
 | **Total** | | **100** |
 
 The scanner also reports facts that are not scored, such as heading order, `www` duplicates, hreflang and a few other pages from the sitemap.
+
+## Run the tests
+
+The tests use only the Python standard library and need no internet:
+
+```bash
+python3 -m unittest discover -s tests -t .
+```
 
 ## Sample report
 
